@@ -6,7 +6,7 @@ const firstPromise = new Promise((resolve, reject) => {
   });
 
   setTimeout(() => {
-    reject(('First promise was rejected'));
+    reject(new Error('First promise was rejected'));
   }, 3000);
 });
 
@@ -45,7 +45,7 @@ firstPromise
     showMessage(message, 'success');
   })
   .catch((error) => {
-    showMessage(error, 'error');
+    showMessage(error.message, 'error');
   });
 
 secondPromise
@@ -53,7 +53,7 @@ secondPromise
     showMessage(message, 'success');
   })
   .catch((error) => {
-    showMessage(error, 'error');
+    showMessage(error.message, 'error');
   });
 
 thirdPromise
@@ -61,7 +61,7 @@ thirdPromise
     showMessage(message, 'success');
   })
   .catch((error) => {
-    showMessage(error, 'error');
+    showMessage(error.message, 'error');
   });
 
 function showMessage(message, type) {
