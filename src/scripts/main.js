@@ -6,7 +6,7 @@ const firstPromise = new Promise((resolve, reject) => {
   });
 
   setTimeout(() => {
-    reject(new Error('First promise was rejected'));
+    reject(('First promise was rejected'));
   }, 3000);
 });
 
@@ -48,13 +48,21 @@ firstPromise
     showMessage(error, 'error');
   });
 
-secondPromise.then((message) => {
-  showMessage(message, 'success');
-});
+secondPromise
+  .then((message) => {
+    showMessage(message, 'success');
+  })
+  .catch((error) => {
+    showMessage(error, 'error');
+  });
 
-thirdPromise.then((message) => {
-  showMessage(message, 'success');
-});
+thirdPromise
+  .then((message) => {
+    showMessage(message, 'success');
+  })
+  .catch((error) => {
+    showMessage(error, 'error');
+  });
 
 function showMessage(message, type) {
   const notification = document.createElement('div');
