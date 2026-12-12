@@ -19,8 +19,10 @@ let firstEventListener;
 let timeout;
 
 const firstPromise = new Promise((resolve, reject) => {
-  firstEventListener = () => {
-    resolve('First promise was resolved');
+  firstEventListener = (e) => {
+    if (e.button === 0) {
+      resolve('First promise was resolved');
+    }
   };
 
   document.addEventListener('click', firstEventListener);
@@ -39,46 +41,85 @@ firstPromise
     body.append(div);
     clearing();
   })
-  .catch((result) => {
+  .catch((error) => {
     const div = createDiv();
 
     div.classList.add('error');
-    div.textContent = result;
+    div.textContent = error.message;
     body.append(div);
     clearing();
   });
 
-let secondEventListener;
+let secondEventListenerL;
+let secondEventListenerR;
 
 const secondPromise = new Promise((resolve, reject) => {
-  secondEventListener = () => {
-    resolve('Second promise was resolved');
+  let leftClicked = false;
+  let rightClicked = false;
+
+  secondEventListenerL = (f) => {
+    if (f.button === 0) {
+      leftClicked = true;
+    }
+
+    if (leftClicked || rightClicked) {
+      resolve('Second promise was resolved');
+    }
   };
 
-  document.addEventListener('mousedown', secondEventListener);
+  secondEventListenerR = (r) => {
+    if (r.button === 2) {
+      rightClicked = true;
+    }
+
+    if (leftClicked || rightClicked) {
+      resolve('Second promise was resolved');
+    }
+  };
+
+  document.addEventListener('click', secondEventListenerL);
+  document.addEventListener('contextmenu', secondEventListenerR);
 });
 
-secondPromise.then((result) => {
-  const div = createDiv();
+secondPromise
+  .then((result) => {
+    const div = createDiv();
 
-  div.classList.add('success');
-  div.textContent = result;
-  body.append(div);
-  document.removeEventListener('mousedown', secondEventListener);
-});
+    div.classList.add('success');
+    div.textContent = result;
+    body.append(div);
+    document.removeEventListener('click', secondEventListenerL);
+    document.removeEventListener('contextmenu', secondEventListenerR);
+  })
+  .catch((error) => {
+    const div = createDiv();
 
-let thirdEventListener;
+    div.classList.add('error');
+    div.textContent = error.message;
+    body.append(div);
+    document.removeEventListener('click', secondEventListenerL);
+    document.removeEventListener('contextmenu', secondEventListenerR);
+  });
+
+let thirdEventListenerL;
+let thirdEventListenerR;
 
 const thirdPromise = new Promise((resolve, reject) => {
   let leftClicked = false;
   let rightClicked = false;
 
-  thirdEventListener = (e) => {
-    if (e.button === 0) {
+  thirdEventListenerL = (f) => {
+    if (f.button === 0) {
       leftClicked = true;
     }
 
-    if (e.button === 2) {
+    if (leftClicked && rightClicked) {
+      resolve('Third promise was resolved');
+    }
+  };
+
+  thirdEventListenerR = (r) => {
+    if (r.button === 2) {
       rightClicked = true;
     }
 
@@ -86,14 +127,27 @@ const thirdPromise = new Promise((resolve, reject) => {
       resolve('Third promise was resolved');
     }
   };
-  document.addEventListener('mousedown', thirdEventListener);
+
+  document.addEventListener('click', thirdEventListenerL);
+  document.addEventListener('contextmenu', thirdEventListenerR);
 });
 
-thirdPromise.then((result) => {
-  const div = createDiv();
+thirdPromise
+  .then((result) => {
+    const div = createDiv();
 
-  div.classList.add('success');
-  div.textContent = result;
-  body.append(div);
-  document.removeEventListener('mousedown', secondEventListener);
-});
+    div.classList.add('success');
+    div.textContent = result;
+    body.append(div);
+    document.removeEventListener('click', thirdEventListenerL);
+    document.removeEventListener('contextmenu', thirdEventListenerR);
+  })
+  .catch((error) => {
+    const div = createDiv();
+
+    div.classList.add('error');
+    div.textContent = error.message;
+    body.append(div);
+    document.removeEventListener('click', thirdEventListenerL);
+    document.removeEventListener('contextmenu', thirdEventListenerR);
+  });
