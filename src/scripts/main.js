@@ -12,12 +12,12 @@ const showNotification = (text, isError = false) => {
 
 const firstPromise = new Promise((resolve, reject) => {
   const timerId = setTimeout(() => {
-    reject(new Error('First promise was rejected in 3 seconds if not clicked'));
+    reject(new Error('First promise was rejected'));
   }, 3000);
 
   document.addEventListener('click', () => {
     clearTimeout(timerId);
-    resolve('First promise was resolved on a left click in the document');
+    resolve('First promise was resolved');
   });
 });
 
@@ -36,10 +36,7 @@ const thirdPromise = new Promise((resolve) => {
 
   const checkBothClicks = () => {
     if (isLeftClicked && isRightClicked) {
-      resolve(
-        'Third promise was resolved only after both left and right' +
-          'clicks happened',
-      );
+      resolve('Third promise was resolved');
     }
   };
 
