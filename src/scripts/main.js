@@ -30,12 +30,12 @@ const firstPromise = new Promise((resolve, reject) => {
 const secondPromise = new Promise((resolve) => {
     function handleClick(event) {
         if (event.button === 0 || event.button === 2) {
-            document.removeEventListener('mousedown', handleClick);
+            document.removeEventListener('click', handleClick);
             resolve('Second promise was resolved');
         }
     }
 
-    document.addEventListener('mousedown', handleClick);
+    document.addEventListener('click', handleClick);
 });
 
 const thirdPromise = new Promise((resolve) => {
@@ -52,12 +52,12 @@ const thirdPromise = new Promise((resolve) => {
         }
 
         if (leftClicked && rightClicked) {
-            document.removeEventListener('mousedown', handleClick);
+            document.removeEventListener('click', handleClick);
             resolve('Third promise was resolved');
         }
     }
 
-    document.addEventListener('mousedown', handleClick);
+    document.addEventListener('click', handleClick);
 });
 
 firstPromise.then(
