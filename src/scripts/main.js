@@ -17,6 +17,7 @@ const firstPromise = new Promise((resolve, reject) => {
     }, 3000);
 
     function handleClick(e) {
+        // Lewy przycisk myszy (button === 0) kończy obietnicę przed timeoutem
         if (e.button === 0) {
             clearTimeout(timeoutId);
             document.removeEventListener('click', handleClick);
@@ -28,36 +29,57 @@ const firstPromise = new Promise((resolve, reject) => {
 });
 
 const secondPromise = new Promise((resolve) => {
-    function handleClick(e) {
-        if (e.button === 0 || e.button === 2) {
-            document.removeEventListener('click', handleClick);
+    function cleanup() {
+        document.removeEventListener('click', handleLeftClick);
+        document.removeEventListener('contextmenu', handleRightClick);
+    }
+
+    function handleLeftClick(e) {
+        if (e.button === 0) {
+            cleanup();
             resolve('Second promise was resolved');
         }
     }
 
-    document.addEventListener('click', handleClick);
+    function handleRightClick() {
+        // W przeglądarce i Cypressie prawy klik emituje `contextmenu`, a nie
+        // `click` z button === 2, więc nasłuch samego `click` oblewa testy UI.
+        cleanup();
+        resolve('Second promise was resolved');
+    }
+
+    document.addEventListener('click', handleLeftClick);
+    document.addEventListener('contextmenu', handleRightClick);
 });
 
 const thirdPromise = new Promise((resolve) => {
     let leftClicked = false;
     let rightClicked = false;
 
-    function handleClick(e) {
-        if (e.button === 0) {
-            leftClicked = true;
-        }
-
-        if (e.button === 2) {
-            rightClicked = true;
-        }
-
+    function checkResolved() {
         if (leftClicked && rightClicked) {
-            document.removeEventListener('click', handleClick);
+            document.removeEventListener('click', handleLeftClick);
+            document.removeEventListener('contextmenu', handleRightClick);
             resolve('Third promise was resolved');
         }
     }
 
-    document.addEventListener('click', handleClick);
+    function handleLeftClick(e) {
+        if (e.button === 0) {
+            leftClicked = true;
+            checkResolved();
+        }
+    }
+
+    function handleRightClick() {
+        // Analogicznie jak w secondPromise: osobny listener `contextmenu` pozwala
+        // wykryć prawy klik w Cypressie niezależnie od kolejności (L+P lub P+L).
+        rightClicked = true;
+        checkResolved();
+    }
+
+    document.addEventListener('click', handleLeftClick);
+    document.addEventListener('contextmenu', handleRightClick);
 });
 
 firstPromise.then(
