@@ -28,36 +28,53 @@ const firstPromise = new Promise((resolve, reject) => {
 });
 
 const secondPromise = new Promise((resolve) => {
-    function handleClick(e) {
-        if (e.button === 0 || e.button === 2) {
-            document.removeEventListener('click', handleClick);
+    function cleanup() {
+        document.removeEventListener('click', handleLeftClick);
+        document.removeEventListener('contextmenu', handleRightClick);
+    }
+
+    function handleLeftClick(e) {
+        if (e.button === 0) {
+            cleanup();
             resolve('Second promise was resolved');
         }
     }
 
-    document.addEventListener('click', handleClick);
+    function handleRightClick() {
+        cleanup();
+        resolve('Second promise was resolved');
+    }
+
+    document.addEventListener('click', handleLeftClick);
+    document.addEventListener('contextmenu', handleRightClick);
 });
 
 const thirdPromise = new Promise((resolve) => {
     let leftClicked = false;
     let rightClicked = false;
 
-    function handleClick(e) {
-        if (e.button === 0) {
-            leftClicked = true;
-        }
-
-        if (e.button === 2) {
-            rightClicked = true;
-        }
-
+    function checkResolved() {
         if (leftClicked && rightClicked) {
-            document.removeEventListener('click', handleClick);
+            document.removeEventListener('click', handleLeftClick);
+            document.removeEventListener('contextmenu', handleRightClick);
             resolve('Third promise was resolved');
         }
     }
 
-    document.addEventListener('click', handleClick);
+    function handleLeftClick(e) {
+        if (e.button === 0) {
+            leftClicked = true;
+            checkResolved();
+        }
+    }
+
+    function handleRightClick() {
+        rightClicked = true;
+        checkResolved();
+    }
+
+    document.addEventListener('click', handleLeftClick);
+    document.addEventListener('contextmenu', handleRightClick);
 });
 
 firstPromise.then(
