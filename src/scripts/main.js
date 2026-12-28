@@ -16,8 +16,8 @@ const firstPromise = new Promise((resolve, reject) => {
         reject(new Error('First promise was rejected'));
     }, 3000);
 
-    function handleClick(event) {
-        if (event.button === 0) {
+    function handleClick(e) {
+        if (e.button === 0) {
             clearTimeout(timeoutId);
             document.removeEventListener('click', handleClick);
             resolve('First promise was resolved');
@@ -28,8 +28,8 @@ const firstPromise = new Promise((resolve, reject) => {
 });
 
 const secondPromise = new Promise((resolve) => {
-    function handleClick(event) {
-        if (event.button === 0 || event.button === 2) {
+    function handleClick(e) {
+        if (e.button === 0 || e.button === 2) {
             document.removeEventListener('click', handleClick);
             resolve('Second promise was resolved');
         }
@@ -42,12 +42,12 @@ const thirdPromise = new Promise((resolve) => {
     let leftClicked = false;
     let rightClicked = false;
 
-    function handleClick(event) {
-        if (event.button === 0) {
+    function handleClick(e) {
+        if (e.button === 0) {
             leftClicked = true;
         }
 
-        if (event.button === 2) {
+        if (e.button === 2) {
             rightClicked = true;
         }
 
